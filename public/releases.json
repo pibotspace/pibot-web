@@ -1,75 +1,75 @@
 {
   "status": "available",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "platforms": {
     "mac-arm64": {
-      "url": "https://pibot.space/downloads/0.2.1/PiBot-0.2.1-mac-arm64.dmg",
+      "url": "https://pibot.space/downloads/0.2.2/PiBot-0.2.2-mac-arm64.dmg",
       "label": "macOS · Apple 芯片",
-      "detail": "v0.2.1",
+      "detail": "v0.2.2",
       "status": "tested",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     "mac-x64": {
-      "url": "https://pibot.space/downloads/0.2.1/PiBot-0.2.1-mac-x64.dmg",
+      "url": "https://pibot.space/downloads/0.2.2/PiBot-0.2.2-mac-x64.dmg",
       "label": "macOS · Intel 芯片",
-      "detail": "v0.2.1",
+      "detail": "v0.2.2",
       "status": "tested",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     "windows": {
-      "url": "https://pibot.space/downloads/0.2.1/PiBot-0.2.1-win-x64.exe",
+      "url": "https://pibot.space/downloads/0.2.2/PiBot-0.2.2-win-x64.exe",
       "label": "Windows",
-      "detail": "v0.2.1",
+      "detail": "v0.2.2",
       "status": "tested",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     "linux": {
-      "url": "https://pibot.space/downloads/0.2.1/PiBot-0.2.1-linux-x86_64.AppImage",
+      "url": "https://pibot.space/downloads/0.2.2/PiBot-0.2.2-linux-x86_64.AppImage",
       "label": "Linux",
-      "detail": "v0.2.1",
+      "detail": "v0.2.2",
       "status": "tested",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     "android": {
-      "url": "https://pibot.space/downloads/0.2.1/PiBot-0.2.1-android.apk",
+      "url": "https://pibot.space/downloads/0.2.2/PiBot-0.2.2-android.apk",
       "label": "Android",
-      "detail": "v0.2.1",
+      "detail": "v0.2.2",
       "status": "tested",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     "runner-windows": {
-      "url": "https://pibot.space/downloads/0.2.1/PiBot-Runner-0.2.1-win-x64.exe",
+      "url": "https://pibot.space/downloads/0.2.2/PiBot-Runner-0.2.2-win-x64.exe",
       "label": "执行端 · Windows",
-      "detail": "v0.2.1",
+      "detail": "v0.2.2",
       "status": "tested",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     "runner-mac": {
-      "url": "https://pibot.space/downloads/0.2.1/PiBot-Runner-0.2.1-mac-x64.zip",
+      "url": "https://pibot.space/downloads/0.2.2/PiBot-Runner-0.2.2-mac-x64.zip",
       "label": "执行端 · macOS (Intel 芯片)",
-      "detail": "v0.2.1",
+      "detail": "v0.2.2",
       "status": "tested",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     "runner-linux": {
-      "url": "https://pibot.space/downloads/0.2.1/PiBot-Runner-0.2.1-linux-x64.deb",
+      "url": "https://pibot.space/downloads/0.2.2/PiBot-Runner-0.2.2-linux-x64.deb",
       "label": "执行端 · Linux",
-      "detail": "v0.2.1",
+      "detail": "v0.2.2",
       "status": "tested",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     "linux-deb": {
-      "detail": "v0.2.1",
+      "detail": "v0.2.2",
       "label": "Linux · .deb",
-      "url": "https://pibot.space/downloads/0.2.1/PiBot-0.2.1-linux-amd64.deb",
-      "version": "0.2.1",
+      "url": "https://pibot.space/downloads/0.2.2/PiBot-0.2.2-linux-amd64.deb",
+      "version": "0.2.2",
       "status": "tested"
     },
     "runner-mac-arm64": {
-      "detail": "v0.2.1",
+      "detail": "v0.2.2",
       "label": "执行端 · macOS (Apple 芯片)",
-      "url": "https://pibot.space/downloads/0.2.1/PiBot-Runner-0.2.1-mac-arm64.zip",
-      "version": "0.2.1",
+      "url": "https://pibot.space/downloads/0.2.2/PiBot-Runner-0.2.2-mac-arm64.zip",
+      "version": "0.2.2",
       "status": "tested"
     }
   }
