@@ -1,11 +1,12 @@
 # 10 · Runners: working on another computer or server
 
-A **runner** is a small program installed on another computer or server. Once paired, Bots can read and write files and run commands in that machine's folders, while the brain (model calls, chat history, permission checks) stays on your computer.
+A **runner** lets Pi Bot read and write files and run approved commands on another computer. Pair it with the host that runs your Bots. Model calls, chat history and permission checks stay on that host.
 
 Useful when your code and data live on an always-on machine or server, or when commands need to run on Windows or Linux.
 
 On this page:
 
+- [Runner, resident host or relay?](#runner-resident-host-or-relay)
 - [Install a runner](#install-a-runner)
 - [Pair](#pair)
 - [Have a topic work in a runner folder](#have-a-topic-work-in-a-runner-folder)
@@ -13,15 +14,23 @@ On this page:
 - [Manage and revoke](#manage-and-revoke)
 - [Command-line reference](#command-line-reference)
 
+## Runner, resident host or relay?
+
+| What you want to do | What to use |
+|---|---|
+| Keep Pi Bot on your main computer and run a build or work on files on another machine | Pair a **Runner** installed on that machine. |
+| Keep your Bots, conversations and routines running when your main computer is off | Set up a [resident host](18-resident-host.md) on an always-on 64-bit Linux server, NAS or Raspberry Pi. Pair your phone to chat and handle approvals. A separate Runner is optional. |
+| Connect a phone or Runner when a direct connection is unavailable | Use the default relay or [self-host a relay](15-self-hosting-relay.md). It forwards end-to-end encrypted traffic between paired devices. |
+
 ## Install a runner
 
-Download the runner from [pibot.space](https://pibot.space). The runner's version number matches the desktop app.
+Choose the Runner for your system on the [official downloads page](/download/). The runner's version number matches the desktop app.
 
 | System | Form | Notes |
 |---|---|---|
 | Windows | `.exe` installer (per user, no administrator needed) | Tray app; adds the `pibot` command to your user PATH; Start menu entries for pairing and status; optional start at sign-in |
 | macOS | Tray app | Status, pairing, logs and quit from the menu bar |
-| Linux | `.deb` / `.rpm` | Command-line program installed to `/opt/pibot-runner`, command `pibot`; needs `bubblewrap` and `socat` |
+| Linux | `.deb` for Debian or Ubuntu (x64) | Command-line program installed to `/opt/pibot-runner`, command `pibot`. Needs `bubblewrap` and `socat`. |
 
 To keep a Linux runner running for your user:
 

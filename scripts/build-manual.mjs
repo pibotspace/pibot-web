@@ -23,6 +23,7 @@ const chapters = [
   ['15-self-hosting-relay', 'self-hosting-relay', '进阶：自建中继', 'Advanced: self-host the relay'],
   ['16-editor-acp', 'editor-acp', '进阶：在编辑器中使用 Pi Bot（ACP）', 'Advanced: use Pi Bot in an editor with ACP'],
   ['17-messaging-apps', 'messaging-apps', '通讯软件：Telegram、飞书、企微、钉钉、Slack、Discord', 'Messaging apps: Telegram, Feishu, WeCom, DingTalk, Slack, Discord'],
+  ['18-resident-host', 'resident-host', '常驻主机：在 NAS、树莓派或 Linux 上运行 Pi Bot', 'Run Pi Bot on a NAS, Raspberry Pi, or Linux server'],
 ];
 
 const slugs = new Map(chapters.map(([id, slug]) => [id + '.md', slug]));
@@ -65,6 +66,7 @@ function plainIntro(text) {
 }
 
 function localizeGuideLink(href, prefix) {
+  if (href === '../README.md') return `${prefix}/guides/`;
   const [file, anchor] = href.split('#');
   const slug = slugs.get(file);
   if (slug) return `${prefix}/guides/${slug}/${anchor ? '#' + anchor : ''}`;

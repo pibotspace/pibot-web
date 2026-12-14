@@ -22,7 +22,7 @@ function rootAsset(value, lang) {
   return '/' + (lang === 'en' ? value.replace(/^(assets\/shots\/[^ ]+)-zh-light\./, '$1-en-light.') : value);
 }
 
-function localize(node, lang, skipText = false) {
+function localize(node, lang, version, skipText = false) {
   if (node.nodeName === '#text') {
     if (lang === 'en' && !skipText) node.value = translate(node.value);
     return;
@@ -69,8 +69,15 @@ function localize(node, lang, skipText = false) {
     node.childNodes[0].value = JSON.stringify(data).replaceAll('<', '\\u003c');
   }
 
+  if (version && attribute('data-current-release')) {
+    attribute('href').value = sitePath('/releases/', lang) + `#v${version}`;
+    const label = node.childNodes.find(child => child.nodeName === '#text' && child.value.trim());
+    const format = lang === 'en' ? english['Pi Bot {version} 正式上线'] : 'Pi Bot {version} 正式上线';
+    label.value = ` ${format.replace('{version}', `v${version}`)} `;
+    skipText = true;
+  }
   const keepsSource = skipText || ['script', 'style'].includes(node.tagName) || Boolean(attribute('data-no-translate'));
-  for (const child of node.childNodes ?? []) localize(child, lang, keepsSource);
+  for (const child of node.childNodes ?? []) localize(child, lang, version, keepsSource);
 }
 
 function fillSponsors(node, lang, parent) {
@@ -89,9 +96,9 @@ function fillSponsors(node, lang, parent) {
   for (const child of [...(node.childNodes ?? [])]) fillSponsors(child, lang, node);
 }
 
-export async function localizedHomepage(file, lang) {
+export async function localizedHomepage(file, lang, version) {
   const document = parse(await readFile(file, 'utf8'));
-  localize(document, lang);
+  localize(document, lang, version);
   fillSponsors(document, lang);
   return serialize(document);
 }

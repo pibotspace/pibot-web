@@ -16,7 +16,7 @@ const zh = {
   guidesPage: {
     title: 'Pi Bot 使用指南｜安装、模型配置和多 Bot 协作',
     heading: 'Pi Bot 使用指南',
-    intro: '16 章使用手册，从安装和模型配置开始，逐步介绍 Bot 团队、权限、审查、例行任务、连接、手机与执行端，以及自建中继和 ACP。界面截图来自运行中的客户端，使用独立测试数据或示例数据。',
+    intro: '从安装和模型配置开始，学习多 Bot 协作、权限审批、代码审查、例行任务、通讯软件、手机与执行端，也可以在 NAS 或树莓派上设置常驻主机。界面截图来自运行中的客户端，使用测试或示例数据。',
   },
   available: '当前版本',
   unavailable: '安装包暂未开放下载。',
@@ -24,7 +24,7 @@ const zh = {
   downloadButtons: '下载安装包',
   platformNames: {
     'mac-arm64': 'macOS · Apple 芯片', 'mac-x64': 'macOS · Intel 芯片',
-    windows: 'Windows', linux: 'Linux', android: 'Android',
+    windows: 'Windows', linux: 'Linux x64 · AppImage', 'linux-deb': 'Ubuntu / Debian amd64 · .deb', android: 'Android',
     'runner-windows': 'Windows', 'runner-mac-arm64': 'macOS · Apple 芯片', 'runner-mac': 'macOS · Intel 芯片', 'runner-linux': 'Linux',
   },
   downloadPage: {
@@ -32,9 +32,15 @@ const zh = {
     heading: '下载 Pi Bot',
     intro: version => `下载 Pi Bot 桌面版 v${version}，支持 macOS（Apple 芯片与 Intel）、Windows 和 Linux。应用内更新失败时，可以下载完整安装包。本站也提供 Android 版、执行端与浏览器扩展，iOS 版正通过 TestFlight 公开测试。`,
     installation: '安装与首次打开',
-    mac: '如果 macOS 首次打开时提示无法验证 Pi Bot，请先确认安装包来自本站。若决定继续，尝试打开后可在「系统设置 → 隐私与安全性」中对 Pi Bot 点「仍要打开」。',
-    apple: 'Apple 官方说明',
-    other: 'Windows 运行 EXE 安装包。Linux 下载 AppImage 后赋予运行权限再打开。Android 安装 APK 后，在桌面端打开「设置 → 远程访问」添加手机，再扫码配对；iPhone 通过 TestFlight 安装后按同样步骤配对。浏览器扩展安装后会自动与本机 Pi Bot 桌面版建立桥接。',
+    mac: 'macOS 请按芯片选择 DMG。当前官网安装包已通过 Apple 公证。若从旧版覆盖安装，可能需要允许钥匙串访问，并重新启用辅助功能与屏幕录制权限。',
+    setupGuide: '查看安装与首次使用指南',
+    other: 'Windows 运行 EXE。Ubuntu 或 Debian 可以安装 .deb；选择 AppImage 时，先赋予执行权限。Android 安装 APK，iPhone 通过 TestFlight 安装。手机可以配对桌面端，也可以直接配对 Linux 常驻主机。',
+    resident: {
+      heading: 'Linux 常驻主机 · NAS、树莓派与服务器',
+      summary: '在常开的 64 位 Linux 设备上运行 Pi Bot 大脑，再用手机聊天、配置模型和审批。常驻主机安装包提供 x64 和 ARM64 版本。',
+      guide: '查看常驻主机安装指南',
+      releases: '在 GitHub Releases 找到常驻主机安装包',
+    },
     versions: '这里列出当前公开发布的安装包。请按设备选择对应平台和芯片。',
     iosBeta: {
       heading: 'iOS 公开测试（TestFlight）',
@@ -103,7 +109,7 @@ const en = {
   guidesPage: {
     title: 'Pi Bot Guides | Setup, Local Models, and Multi-Agent Workflows',
     heading: 'Pi Bot guides',
-    intro: 'A 16-chapter manual covering setup, models, Bot teamwork, approvals, routines, connections, remote work, relay self-hosting, and ACP. Screenshots come from the running app using test or sample data.',
+    intro: 'Learn to install Pi Bot, configure models, coordinate Bots, review code, approve actions, and use routines and messaging apps. Connect a phone or Runner, or set up a resident host on a NAS or Raspberry Pi. Screenshots use test or sample data.',
   },
   available: 'Current release',
   unavailable: 'Installers are not available yet.',
@@ -111,7 +117,7 @@ const en = {
   downloadButtons: 'Download installer',
   platformNames: {
     'mac-arm64': 'macOS · Apple silicon', 'mac-x64': 'macOS · Intel',
-    windows: 'Windows', linux: 'Linux', android: 'Android',
+    windows: 'Windows', linux: 'Linux x64 · AppImage', 'linux-deb': 'Ubuntu / Debian amd64 · .deb', android: 'Android',
     'runner-windows': 'Windows', 'runner-mac-arm64': 'macOS · Apple silicon', 'runner-mac': 'macOS · Intel', 'runner-linux': 'Linux',
   },
   downloadPage: {
@@ -119,9 +125,15 @@ const en = {
     heading: 'Download Pi Bot',
     intro: version => `Get Pi Bot desktop v${version} for macOS, Windows, and Linux. Download the full installer if the in-app update fails. Android, Runner, and browser extension downloads are also available, and the iOS app is in public beta on TestFlight.`,
     installation: 'Installation and first launch',
-    mac: 'If macOS says it cannot verify Pi Bot when you first open it, check that you downloaded it from this site. If you choose to proceed, try opening it first, then find Pi Bot in System Settings → Privacy & Security and click Open Anyway.',
-    apple: 'Apple Support instructions',
-    other: 'Run the EXE installer on Windows. On Linux, make the AppImage executable before launching it. On Android, install the APK and follow the desktop app’s remote pairing instructions to scan the QR code; on iPhone, install through TestFlight and pair the same way. The browser extension connects automatically to your local Pi Bot desktop app once installed.',
+    mac: 'Choose the macOS DMG for your chip. Current website installers are notarized by Apple. When upgrading from an older release, macOS may ask you to allow Keychain access and re-enable Accessibility and Screen Recording.',
+    setupGuide: 'Read the installation and first-run guide',
+    other: 'Run the EXE on Windows. On Ubuntu or Debian, install the .deb package. If you choose the AppImage, make it executable before opening it. Install the APK on Android or use TestFlight on iPhone, then pair your phone with the desktop app or a Linux resident host.',
+    resident: {
+      heading: 'Linux resident host for NAS, Raspberry Pi, or server',
+      summary: 'Run the Pi Bot brain on your always-on 64-bit Linux device and use your phone for chats, model setup, and approvals. Resident host archives are available for x64 and ARM64.',
+      guide: 'Read the resident host installation guide',
+      releases: 'Find resident host archives on GitHub Releases',
+    },
     versions: 'Choose the installer for your device and processor.',
     iosBeta: {
       heading: 'iOS public beta (TestFlight)',

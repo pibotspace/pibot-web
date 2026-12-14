@@ -24,7 +24,7 @@ Pi Bot 是一款在自己电脑上运行的多 Bot 协作桌面应用，支持 m
 可以。电脑上装好的 Claude Code、Codex、Cursor、OpenCode、Antigravity 等编程助手可以作为 Bot 加入，和其他 Bot 在同一个群里分工，比如一个写代码、一个审查。它们用自己的登录和计费，在 Pi Bot 的沙箱里运行，每个请求都按 Pi Bot 的权限规则判断，执行的命令记进操作记录。参见 [2 · 外部 Agent](02-bots-and-roles.md#外部-agent)。
 
 **人不在电脑前，能在手机上批准吗？**
-可以。配对安卓手机或 iPhone 后，Bot 需要你批准时手机会收到通知，在手机上点允许或拒绝，电脑上的任务接着跑；手机上也能看任务进度、给 Bot 发消息。参见 [11 · 手机 App](11-phone-app.md#对话任务和审批)。
+可以。配对安卓手机或 iPhone 后，你可以在手机上看任务进度、找 Bot 聊天、允许或拒绝审批请求。任务由配对的主机执行，可以是运行 Pi Bot 的电脑，也可以是[常驻主机](18-resident-host.md)。参见 [11 · 手机 App](11-phone-app.md#对话任务和审批)。
 
 **有 iOS 版吗？**
 有，目前是公开测试版，通过 TestFlight 安装：先在 iPhone 上安装 Apple 的 TestFlight，再打开 [https://testflight.apple.com/join/uUHRmfsu](https://testflight.apple.com/join/uUHRmfsu)。iPhone 可以配对电脑、和 Bot 聊天、用面容 ID 审批并接收任务通知，配对方法和安卓版一样。App Store 上没有上架；有 Mac 和 Xcode 也可以自己编译。参见 [11 · 手机 App](11-phone-app.md#iphone公开测试testflight)。
@@ -110,6 +110,9 @@ macOS 和 Linux 上没装 Git 时会出现这张卡片。点「安装」按提�
 
 ## 执行端与手机
 
+**主电脑关机后，还能在 NAS 或树莓派上用 Pi Bot 吗？**
+可以。在常开的 64 位 Linux 设备上搭建[常驻主机](18-resident-host.md)，让它运行 Pi Bot 大脑并保存 Bot、会话和模型设置，再配对手机聊天和审批。[执行端](10-runners.md)则是额外提供运行命令和访问文件的机器，大脑仍在配对的主机上。
+
 **执行端显示离线。**
 
 - 确认那台机器开着、执行端在运行：`pibot runner status`。Linux 上可以 `systemctl --user status pibot-runner`。
@@ -120,7 +123,7 @@ macOS 和 Linux 上没装 Git 时会出现这张卡片。点「安装」按提�
 配对码 10 分钟后过期，且只能用一次。在执行端上重新运行 `pibot runner pair`，复制完整的配对码。
 
 **手机一直显示「电脑离线」。**
-电脑需要开着且 Pi Bot 在运行（关掉窗口没关系，完全退出不行），设置 › 远程访问 里「允许已配对设备连接」要打开。手机开了 VPN 时，请在 VPN 里让 Pi Bot 绕过，否则只能经中继连接。安卓系统省电可能断开后台连接：在应用信息里把「电池」设为「不受限制」，或打开「保持连接」。
+确认配对的主机在线，且 Pi Bot 正在运行。桌面端可以关闭主窗口，但「设置 › 远程访问」里的「允许已配对设备连接」要打开。用[常驻主机](18-resident-host.md)时，检查大脑服务是否在运行。手机 VPN 可能影响直连。安卓系统省电可能断开后台连接，可以在应用信息里把「电池」设为「不受限制」，或打开「保持连接」。
 
 **手机离线时 Bot 不回复。**
 这个 Bot 没开离线回复，或它用的模型不能在手机上用（订阅登录、云厂商凭据、自定义请求头只留在电脑上）。在电脑的 设置 › 远程访问 › 这台手机 ›「电脑离线时」里查看。

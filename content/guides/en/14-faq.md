@@ -24,7 +24,7 @@ Configure Ollama on the same computer to keep model requests on that machine. Fe
 Yes. Coding agents already installed on your computer, such as Claude Code, Codex, Cursor, OpenCode and Antigravity, can join as Bots and share work with other Bots in one group, for example one writes the code and another reviews it. They use their own sign-in and billing, run in Pi Bot's sandbox, have every request judged by Pi Bot's permission rules, and their commands go into the activity records. See [2 · External agents](02-bots-and-roles.md#external-agents).
 
 **Can I approve from my phone when I'm away from the computer?**
-Yes. With an Android phone or iPhone paired, you get a notification when a Bot needs your approval; allow or deny it on the phone and the task on your computer carries on. The phone also shows task progress and lets you message your Bots. See [11 · Phone app](11-phone-app.md#chats-tasks-and-approvals).
+Yes. With an Android phone or iPhone paired, you can check task progress, chat with Bots, and approve or deny requests on the phone while the task runs on the paired host. The host can be a computer running Pi Bot or a [resident host](18-resident-host.md). See [11 · Phone app](11-phone-app.md#chats-tasks-and-approvals).
 
 **Is there an iOS app?**
 Yes, as a public beta installed through TestFlight: install Apple's TestFlight app on your iPhone, then open [https://testflight.apple.com/join/uUHRmfsu](https://testflight.apple.com/join/uUHRmfsu). The iPhone app pairs with your computer, chats with Bots, approves with Face ID and gets task notifications, and pairs the same way as the Android app. It is not on the App Store; if you have a Mac with Xcode, you can also build it yourself. See [11 · Phone app](11-phone-app.md#iphone-public-beta-testflight).
@@ -110,6 +110,9 @@ It's waiting for an approval. Handle it in the Inbox, or add **Preauthorizations
 
 ## Runners and the phone
 
+**Can I run Pi Bot on a NAS or Raspberry Pi without leaving my main computer on?**
+Yes. Use a [resident host](18-resident-host.md) on an always-on 64-bit Linux machine. It runs the Pi Bot brain and stores its Bots, conversations and model settings. Pair a phone to chat and approve work. An [execution Runner](10-runners.md) adds another machine for commands and files while the brain stays on the paired host.
+
 **A runner shows as offline.**
 
 - Make sure the machine is on and the runner is running: `pibot runner status`. On Linux you can also run `systemctl --user status pibot-runner`.
@@ -120,7 +123,7 @@ It's waiting for an approval. Handle it in the Inbox, or add **Preauthorizations
 Codes expire after 10 minutes and work once. Run `pibot runner pair` again on the runner and copy the whole code.
 
 **The phone keeps showing "Computer offline".**
-The computer must be on with Pi Bot running (closing the window is fine, quitting completely isn't), and **Allow paired devices to connect** must be on in Settings › Remote access. If the phone uses a VPN, let Pi Bot bypass it, otherwise only the relay path works. Android battery saving can cut background connections: set the app's Battery setting to Unrestricted, or turn on **Stay connected**.
+Check that the paired host is online and Pi Bot is running. On a desktop computer, closing the main window is fine, and **Allow paired devices to connect** must be on in Settings › Remote access. On a [resident host](18-resident-host.md), check that the brain service is running. A VPN can affect direct connections. Android battery saving can cut background connections. Set the app's Battery setting to Unrestricted, or turn on **Stay connected**.
 
 **A Bot doesn't reply while the computer is offline.**
 That Bot doesn't have offline replies on, or its model can't run on the phone (subscription sign-ins, cloud provider credentials and custom request headers stay on the computer). Check on the computer under Settings › Remote access › this phone › **When this computer is offline**.

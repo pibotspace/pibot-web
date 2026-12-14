@@ -11,7 +11,7 @@ const url = (route, lang) => origin + sitePath(route, lang);
 function pages(lang) {
   const en = lang === 'en';
   return [
-    ['/download/', en ? 'Download' : '下载', en ? 'Installers for macOS, Windows, Linux, the Android app, the Runner, and Chrome/Firefox browser extensions, plus the iOS public beta on TestFlight.' : 'macOS、Windows、Linux 安装包，Android 手机版、执行端与 Chrome/Firefox 浏览器扩展，以及 TestFlight 上的 iOS 公开测试。'],
+    ['/download/', en ? 'Download' : '下载', en ? 'Desktop and Android installers, iOS TestFlight, Runner and browser extensions, and links to resident host packages.' : '桌面和 Android 安装包、iOS TestFlight、执行端、浏览器扩展，以及常驻主机安装包入口。'],
     ['/releases/', en ? 'Releases' : '版本记录', en ? 'What each version changed and how to update.' : '每个版本改了什么、怎么升级。'],
     ['/guides/', en ? 'User guide' : '使用手册', en ? 'The full manual with screenshots.' : '带截图的完整使用手册。'],
     ['/roles/', en ? 'Role library' : '角色库', en ? 'Official Bot roles and group templates.' : '官方 Bot 角色和群聊模板。'],
@@ -24,20 +24,32 @@ function guideList(articles, lang) {
   return articles.map(({ slug, heading, description }) => `- [${heading}](${url(`/guides/${slug}/`, lang)}): ${description}`);
 }
 
-export async function writeLlmsFiles(output, articles, version) {
-  const facts = [
+export async function writeLlmsFiles(output, articles, release) {
+  const currentNotes = lang => `${url('/releases/', lang)}#v${release.version}`;
+  const englishFacts = [
     `- Official website: ${origin} (Chinese: ${url('/', 'zh')}, English: ${url('/', 'en')})`,
     `- Source code: ${sourceRepository} (Apache License 2.0)`,
-    version && `- Current version: ${version}`,
-    '- Platforms: macOS 13 or later (Apple silicon and Intel), Windows 10/11, 64-bit Linux; optional Android app, iOS public beta (TestFlight) and Runner for another computer',
+    `- Current stable release: [v${release.version} (${release.date})](${currentNotes('en')})`,
+    '- Desktop: macOS 13 or later (Apple silicon and Intel), Windows 10/11, and 64-bit Linux.',
+    `- [Resident host](${url('/guides/resident-host/', 'en')}): run the Pi Bot brain on your own 64-bit Linux server, NAS, or Raspberry Pi, and use the paired phone as the interface. No desktop app needs to be running.`,
+    `- [Runner](${url('/guides/runners/', 'en')}): executes approved tasks on another machine. Its paired brain, on a desktop or resident host, manages Bots, conversations, model credentials, and approvals.`,
     '- Models: bring your own: cloud providers with your API key, a ChatGPT subscription login, or local models such as Ollama',
-    '- Data: chats, settings, memory and the audit log stay on your computer; no telemetry. Content needed for a task goes only to the model provider you choose',
-    '- Safety: every Bot tool call goes through permission checks; risky actions wait for your approval and are recorded',
+    `- [Data and privacy](${url('/guides/privacy-and-security/', 'en')}): chats, settings, memory, and the audit log are stored on the machine running the brain. Local model inference can stay on your network. Online model providers and optional integrations receive the data needed for their enabled features.`,
+    `- [Permissions and approvals](${url('/guides/approvals-and-permissions/', 'en')}): tools follow the active permission policy. Actions that require authorization show an approval card and are recorded in the activity log.`,
     '- Coding agents: Claude Code, Codex, Cursor, OpenCode, Antigravity and other ACP agents already on the computer can join as Bots and work in groups with the others; they keep their own sign-in and billing, run in Pi Bot\'s sandbox and follow the same permission rules',
     '- Messaging apps: optionally connect Telegram, Feishu/Lark, WeCom, DingTalk, Slack and Discord directly from your computer (no Pi Bot server in between) to chat with Bots, switch with /, send images or files, and tap owner-only approvals',
-    '- Phone: the Android app pairs with the desktop (end-to-end encrypted, direct or through a relay) to chat, follow tasks and handle every approval (including computer use, sign-ins, drafts and routines) away from the computer. The iPhone app is in public beta on TestFlight (https://testflight.apple.com/join/uUHRmfsu): it pairs the same way, chats with Bots, approves with Face ID and gets task notifications; it is not on the App Store',
+    `- [Phone pairing](${url('/guides/phone-and-runner/', 'en')}): the Android app and iPhone TestFlight beta pair with a desktop or resident host for chat and approvals. The connection is end-to-end encrypted, direct where possible or through a relay.`,
     '- Other products and projects are also called Pi Bot or PiBot; this file describes the desktop app at pibot.space',
-  ].filter(Boolean);
+  ];
+  const chineseFacts = [
+    `- 官方源码：${sourceRepository}（Apache-2.0）`,
+    `- 当前稳定版：[v${release.version}（${release.date}）](${currentNotes('zh')})`,
+    '- 桌面版支持 macOS 13 及以上（Apple 芯片与 Intel）、Windows 10/11 和 64 位 Linux。',
+    `- [常驻主机](${url('/guides/resident-host/', 'zh')})让 Pi Bot 大脑运行在自己的 64 位 Linux 服务器、NAS 或树莓派上，用配对的手机聊天、配置模型和处理审批，无需保持桌面应用运行。`,
+    `- [执行端 Runner](${url('/guides/runners/', 'zh')})在另一台机器执行获准的任务。Bot、会话、模型密钥和审批由配对的桌面或常驻主机管理。`,
+    `- [手机版](${url('/guides/phone-and-runner/', 'zh')})支持 Android 和 iPhone（TestFlight 公开测试），可以配对桌面端或常驻主机。设备连接采用端到端加密，能直连则直连，需要时走中继。`,
+    `- [隐私与安全](${url('/guides/privacy-and-security/', 'zh')})说明数据存放和外连范围。聊天、设置、记忆和审计记录保存在运行大脑的机器上。使用在线模型或主动接入外部服务时，相应服务会收到完成该功能所需的数据。`,
+  ];
   const index = [
     '# Pi Bot',
     '',
@@ -47,7 +59,7 @@ export async function writeLlmsFiles(output, articles, version) {
     '',
     '## Key facts',
     '',
-    ...facts,
+    ...englishFacts,
     '',
     '## Official pages',
     '',
@@ -56,6 +68,10 @@ export async function writeLlmsFiles(output, articles, version) {
     '## User guide (English)',
     '',
     ...guideList(articles.en, 'en'),
+    '',
+    '## 产品概况',
+    '',
+    ...chineseFacts,
     '',
     '## 官方页面（中文）',
     '',
@@ -72,10 +88,19 @@ export async function writeLlmsFiles(output, articles, version) {
   ].join('\n');
   const chapter = (lang) => ({ slug, heading, markdown }) =>
     `# ${heading}\n\nSource: ${url(`/guides/${slug}/`, lang)}\n\n${markdown.trim()}\n`;
+  const releaseSection = lang => {
+    const en = lang === 'en';
+    const heading = en ? 'Current stable release' : '当前稳定版';
+    const source = en ? 'Published release notes' : '官方发布说明';
+    const notes = release.notes[lang].map(note => `- ${note}`).join('\n');
+    return `## ${heading} · v${release.version} · ${release.date}\n\n[${source}](${currentNotes(lang)})\n\n${notes}\n`;
+  };
   const full = [
     `# Pi Bot user guide\n\n> ${appSummary.en}\n\nOfficial website: ${origin} · Source code: ${sourceRepository}\n`,
+    releaseSection('en'),
     ...articles.en.map(chapter('en')),
     `# Pi Bot 使用手册（中文）\n\n> ${appSummary.zh}\n`,
+    releaseSection('zh'),
     ...articles.zh.map(chapter('zh')),
   ].join('\n---\n\n');
   await writeFile(path.join(output, 'llms.txt'), index);

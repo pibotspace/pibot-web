@@ -27,7 +27,7 @@ const feedReleases = releases.map((release) => {
   return { ...release, notes: flatNotes };
 });
 await writeFile(path.join(output, 'release-history.json'), JSON.stringify({ releases: feedReleases }, null, 2) + '\n');
-await buildSearchPages(output, config);
+await buildSearchPages(output, config, feedReleases[0]);
 const versioned = await versionRootAssets(output);
 console.log(`Versioned ${versioned.files} CSS/JS files as /v/${versioned.version}/ in ${versioned.pages} pages`);
 // public/product is the screenshot source (README), not a page: the owner removed the tour (2026-11-12).

@@ -13,6 +13,7 @@ export const appSummary = {
 
 export function appEntity(lang) {
   const version = releases.version;
+  const released = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version ?? '');
   return {
     '@type': 'SoftwareApplication',
     '@id': origin + '/#desktop-app',
@@ -22,10 +23,10 @@ export function appEntity(lang) {
     description: appSummary[lang],
     applicationCategory: 'ProductivityApplication',
     operatingSystem: 'macOS 13 or later, Windows 10/11, 64-bit Linux',
-    ...(/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version ?? '') && { softwareVersion: version }),
+    ...(released && { softwareVersion: version }),
     installUrl: origin + sitePath('/download/', lang),
     downloadUrl: origin + sitePath('/download/', lang),
-    releaseNotes: origin + sitePath('/releases/', lang),
+    releaseNotes: origin + sitePath('/releases/', lang) + (released ? `#v${version}` : ''),
     image: origin + '/assets/og.jpg',
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

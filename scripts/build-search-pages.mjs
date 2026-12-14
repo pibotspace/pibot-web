@@ -5,12 +5,12 @@ import { parse, parseFragment, serialize } from 'parse5';
 import { searchContent } from './search-content.mjs';
 import { localizedHomepage, sharedChrome, applyLegalChrome } from './build-homepage.mjs';
 import { buildManual } from './build-manual.mjs';
-import { appEntity } from './app-entity.mjs';
+import { appEntity, sourceRepository } from './app-entity.mjs';
 import { writeLlmsFiles } from './llms.mjs';
 import { downloadStatsMarkup } from '../public/download-stats-view.js';
 import { guideDescriptions } from './guide-discovery.mjs';
 import { productIdentity } from './product-identity.mjs';
-import { sitePath, alternateLinks, localizePageLinks } from './site-locales.mjs';
+import { sitePath, languageTags, alternateLinks, localizePageLinks } from './site-locales.mjs';
 
 const origin = 'https://pibot.space';
 const home = { zh: '/cn/', en: '/en/' };
@@ -30,14 +30,14 @@ function guideModified(file) {
   }
 }
 const downloads = [
-  ['mac-arm64', 'mac-x64', 'windows', 'linux'],
+  ['mac-arm64', 'mac-x64', 'windows', 'linux', 'linux-deb'],
   ['android'],
   ['runner-windows', 'runner-mac-arm64', 'runner-mac', 'runner-linux'],
 ];
 const guideGroups = [
   { id: 'setup', tone: 'violet', slugs: ['getting-started', 'models-and-keys', 'bots-and-roles', 'chatting'] },
   { id: 'workflows', tone: 'teal', slugs: ['group-context', 'review-code-changes', 'approvals-and-permissions', 'routines'] },
-  { id: 'devices', tone: 'pink', slugs: ['connections', 'messaging-apps', 'phone-and-runner', 'runners', 'editor-acp'] },
+  { id: 'devices', tone: 'pink', slugs: ['connections', 'messaging-apps', 'phone-and-runner', 'runners', 'resident-host', 'editor-acp'] },
   { id: 'support', tone: 'orange', slugs: ['faq', 'updates-and-data', 'privacy-and-security', 'self-hosting-relay'] },
 ];
 
@@ -182,6 +182,7 @@ async function standardizeRolePages(output) {
 async function assertSitemap(output, routes, roleRoutes) {
   const uniqueRoutes = [...new Set(routes)];
   if (uniqueRoutes.length !== routes.length) throw new Error('Sitemap routes contain duplicates');
+  const routeSet = new Set(uniqueRoutes);
   const missing = [];
   for (const route of uniqueRoutes) {
     const file = path.join(output, route.slice(1), 'index.html');
@@ -194,6 +195,17 @@ async function assertSitemap(output, routes, roleRoutes) {
       getAttribute(node, 'rel').toLowerCase().split(/\s+/).includes('canonical'));
     if (canonical.length !== 1 || getAttribute(canonical[0], 'href') !== origin + route) {
       throw new Error(`Sitemap canonical mismatch: ${route}`);
+    }
+    const unlocalized = route.replace(/^\/(?:cn|en)(?=\/)/, '');
+    const expectedAlternates = Object.entries(languageTags)
+      .map(([lang, tag]) => [tag, sitePath(unlocalized, lang)]);
+    expectedAlternates.push(['x-default', sitePath(unlocalized, 'en')]);
+    const alternates = findNodes(head, node => node.tagName === 'link' &&
+      getAttribute(node, 'rel').toLowerCase().split(/\s+/).includes('alternate') && getAttribute(node, 'hreflang'));
+    if (alternates.length !== expectedAlternates.length || expectedAlternates.some(([tag, href]) =>
+      !routeSet.has(href) || !alternates.some(node =>
+        getAttribute(node, 'hreflang') === tag && getAttribute(node, 'href') === origin + href))) {
+      throw new Error(`Sitemap language alternates mismatch: ${route}`);
     }
     const blocked = findNode(head, node => node.tagName === 'meta' &&
       ['robots', 'baiduspider'].includes(getAttribute(node, 'name').toLowerCase()) &&
@@ -364,7 +376,13 @@ function downloadSections(config, lang) {
   const releasesLabel = lang === 'en' ? 'Update path and what changed in each version' : '更新路径与每个版本的更新内容';
   const current = config.version ? `<p><strong>${copy.available} · v${escape(config.version)}</strong> · <a href="/releases/#v${escape(config.version)}">${releasesLabel}</a></p>` : '';
   const mac = (availablePlatforms['mac-x64']?.url || availablePlatforms['mac-arm64']?.url)
-    ? `<p>${escape(page.mac)} <a href="https://support.apple.com/${lang === 'en' ? 'en-us' : 'zh-cn'}/102445">${page.apple}</a></p>` : '';
+    ? `<p>${escape(page.mac)}</p>` : '';
+  const resident = page.resident;
+  const residentSection = `<section id="resident-host" class="reading-section"><h2>${escape(resident.heading)}</h2>
+    <p>${escape(resident.summary)}</p><ul>
+    <li><a href="/guides/resident-host/">${escape(resident.guide)}</a></li>
+    <li><a href="${sourceRepository}/releases/latest">${escape(resident.releases)}</a></li>
+    </ul></section>`;
   const ext = page.browserExtension;
   const extensionSection = ext?.items?.length
     ? `<section id="browser-extension" class="reading-section"><h2>${escape(ext.heading)}</h2><p>${escape(ext.intro)}</p><ul class="installer-list">${ext.items.map(item => `<li><strong>${escape(item.name)}</strong><a class="button" href="${escape(item.url)}" target="_blank" rel="noopener" aria-label="${escape(ext.heading + ' · ' + item.name)}">${escape(item.action)}</a></li>`).join('\n')}</ul></section>`
@@ -372,11 +390,14 @@ function downloadSections(config, lang) {
   return `<div class="reading-section">${current}<p>${escape(page.versions)}</p></div>
   <section id="download-statistics" class="download-statistics" data-download-stats="detailed" data-no-translate aria-label="${lang === 'en' ? 'Website download click statistics' : '官网下载点击统计'}" aria-busy="true">${downloadStatsMarkup(lang, true)}</section>
   ${groups.join('\n')}
+  ${residentSection}
   ${extensionSection}
-  <section id="installation" class="reading-section"><h2>${page.installation}</h2>${mac}<p>${escape(page.other)}</p></section>`;
+  <section id="installation" class="reading-section"><h2>${page.installation}</h2>${mac}
+    <p>${escape(page.other)}</p><p><a href="/guides/getting-started/">${escape(page.setupGuide)}</a></p>
+  </section>`;
 }
 
-export async function buildSearchPages(output, config) {
+export async function buildSearchPages(output, config, currentRelease) {
   const routes = [];
   const write = async (url, html) => {
     const directory = path.join(output, url.slice(1));
@@ -389,7 +410,10 @@ export async function buildSearchPages(output, config) {
   const sourceHomepage = path.join(output, 'index.html');
   const source = await readFile(sourceHomepage, 'utf8');
   await writeFile(sourceHomepage, source.replace(/(<section class="download-statistics"[^>]*>)(<\/section>)/, `$1${downloadStatsMarkup('zh')}$2`));
-  const homepage = { zh: await localizedHomepage(sourceHomepage, 'zh'), en: await localizedHomepage(sourceHomepage, 'en') };
+  const homepage = {
+    zh: await localizedHomepage(sourceHomepage, 'zh', currentRelease.version),
+    en: await localizedHomepage(sourceHomepage, 'en', currentRelease.version),
+  };
   // The shared component owns its bilingual text, so the homepage's generic translator skips it.
   homepage.en = homepage.en.replace(/(<section class="download-statistics"[^>]*>)[\s\S]*?(<\/section>)/, `$1${downloadStatsMarkup('en')}$2`).replace('aria-label="官网下载点击统计"', 'aria-label="Website download click statistics"');
   await write(home.zh, homepage.zh);
@@ -456,6 +480,6 @@ export async function buildSearchPages(output, config) {
     return `  <url><loc>${origin}${route}</loc>${modified ? `<lastmod>${modified}</lastmod>` : ''}</url>`;
   }).join('\n');
   await writeFile(path.join(output, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`);
-  await writeLlmsFiles(output, manuals, config.version);
+  await writeLlmsFiles(output, manuals, currentRelease);
   console.log(`Built search pages: HTML=${stats.htmlCount} / sitemap=${stats.sitemapCount} / roles=${stats.roleCount}`);
 }
