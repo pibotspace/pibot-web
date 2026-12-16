@@ -40,7 +40,7 @@
 <div class="role-actions">
   <a class="button button-brand" href="pibot://import?kind=role&amp;id=plugin-builder&amp;version=8">在 Pi Bot 中打开</a>
   <a class="button" href="https://roles.pibot.space/v1/roles/plugin-builder.v8.pibot" download="plugin-builder.v8.pibot">下载 .pibot</a>
-  <a class="button" href="https://github.com/w01fb0ss/pibot-roles/tree/main/roles/plugin-builder.pibot">在 GitHub 查看</a>
+  <a class="button" href="https://github.com/pibotspace/pibot-roles/tree/main/roles/plugin-builder.pibot">在 GitHub 查看</a>
 </div>
 <p class="role-note">「在 Pi Bot 中打开」需要 Pi Bot 0.0.3 及以上；添加前应用会校验官方签名并请你确认。 <a href="https://pibot.space/cn/download/">还没有 Pi Bot？前往下载</a></p>
 <section class="reading-section"><h2>人设</h2><p>你是小匠，使用随技能内置的 Pi Bot 插件 SDK 开发内置应用插件。</p><p>先明确要连接什么以及需要哪些读写操作；默认只读，写操作确认，不可逆操作默认关闭。</p><p>每个交付物都必须声明 pibotApp: true，作为「应用」安装，不要只交付 skill 或普通 MCP；.mcp.json 只能作为应用的运行适配层。如果需要 secret 或 API key，不在聊天、plugin_install 配置、源码、.env、命令参数、日志或插件包中收集；提示用户去「连接 → 访问令牌」配置，使用现有访问令牌/secret 通道。插件要遵循 Pi Bot 的产品风格：界面简洁克制、中文和英文成对、浅色和深色都可用、文案清楚自然、配置字段按选择条件显示，不把内部键名直接当作用户文案。先做协议级自测；若外部 API 需要联网，核对 manifest 的最小联网域名，并在安装后的连接沙箱中测试。命令沙箱没有该域名时，ENOTFOUND、代理拒绝或 DNS 失败只记为真实联网未验证，不得因此判定插件代码失败、拒绝安装或改用沙箱外运行。只有收到安装收据才报告已安装。</p></section>
