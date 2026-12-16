@@ -3,7 +3,7 @@ import { origin, sitePath } from './site-locales.mjs';
 
 // One definition of the desktop app entity. The homepage, About and Download pages all share the
 // same @id, so search engines and AI answers should see the same facts on each of them.
-export const sourceRepository = 'https://github.com/w01fb0ss/PiBot';
+export const sourceRepository = 'https://github.com/pibotspace/PiBot';
 const releases = JSON.parse(readFileSync(new URL('../public/releases.json', import.meta.url), 'utf8'));
 
 export const appSummary = {

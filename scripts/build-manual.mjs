@@ -42,7 +42,7 @@ const screenshotCaption = {
 const guideVideos = new Map([
   ['pibot-group-pause', { width: 1920, height: 1080 }],
 ]);
-const githubRepo = 'https://github.com/w01fb0ss/PiBot/blob/main/';
+const githubRepo = 'https://github.com/pibotspace/PiBot/blob/main/';
 const githubDocs = githubRepo + 'docs/';
 
 const freshShots = new Set([
