@@ -105,6 +105,19 @@ button:active:not(:disabled),.button:active{transform:translateY(1px)}
 figcaption{margin-top:14px;font-size:12.5px;color:var(--text2);text-align:center}
 
 /* ---- Sections ---- */
+.voice-spotlight{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(32px,6vw,88px);max-width:1080px;padding-top:100px}
+.voice-copy p{margin:16px 0;font-size:16px}
+.voice-example{margin:0;background:var(--card);box-shadow:var(--site-shadow-card);border-radius:24px;padding:8px clamp(16px,3vw,32px)}
+.voice-example div{display:grid;grid-template-columns:minmax(104px,1fr) 2fr;align-items:center;gap:12px;padding:16px 0}
+.voice-example div+div{border-top:1px solid var(--b3)}
+.voice-example dt{color:var(--tone-ink);font-size:17px;font-weight:650}
+.voice-example dd{color:var(--text2);margin:0;line-height:1.45}
+@media(max-width:760px){
+  .voice-spotlight{grid-template-columns:1fr;padding-top:72px;gap:24px}
+  .voice-copy p{font-size:15px}
+  .voice-example{font-size:14px}
+  .voice-example dt{font-size:15px}
+}
 .video-section,.flow-section,.capabilities-section,.control-section,.download-section,.faq-section{padding-top:112px}
 .video-frame{margin:0 auto;max-width:1080px}
 .video-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;max-width:1280px;margin:0 auto}

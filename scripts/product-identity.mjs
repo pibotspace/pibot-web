@@ -23,13 +23,14 @@ export function productIdentity(config, lang, escape) {
       section('Where Pi Bot runs', `
         <ul>
           <li><strong>Desktop.</strong> The desktop app runs on macOS, Windows and Linux and can work on its own once you configure a model.</li>
+          <li><strong>Voice.</strong> Dictate a message or talk while you work. Recordings stay on your computer. ${link('/guides/voice-conversation/', 'Voice setup and task controls')}</li>
           <li><strong>Phone.</strong> Pair Android or iPhone to chat, follow progress and approve actions. The iPhone app is in public beta on TestFlight. ${link('/guides/phone-and-runner/', 'Phone pairing and approvals')}</li>
           <li><strong>Runner.</strong> A paired Runner works with files and runs commands on another machine. The Pi Bot brain stays on the host and handles model calls and permission decisions. ${link('/guides/runners/', 'Runner setup and permissions')}</li>
           <li><strong>Always-on host.</strong> Run the Pi Bot brain on a Linux server, Raspberry Pi or supported NAS and pair your phone with that host. ${link('/guides/resident-host/', 'Always-on host setup')}</li>
         </ul>`),
       section('Models, data and approvals', `
         <p>Chat history, settings, memory and activity logs are stored on the machine running the Pi Bot brain. On the desktop you can use a local model through Ollama or configure an online model provider. An online provider receives the context it needs for a request, which can include conversation text or relevant file excerpts. Connected services have their own data boundaries.</p>
-        <p>Tools follow Pi Bot’s permission rules. Actions that need approval appear as approval cards, including on paired phones. You review the final text before a Bot posts, comments or sends a direct message on your behalf.</p>
+        <p>Tools follow Pi Bot’s permission rules. Actions that need approval appear as approval cards, including on paired phones. For each requested send it recognizes, Pi Bot asks before sending. Check the destination window and recipient before you approve.</p>
         <p>${link('/guides/models-and-keys/', 'Model setup')} · ${link('/guides/privacy-and-security/', 'Data flow and privacy')} · ${link('/guides/approvals-and-permissions/', 'Permissions and audit logs')}</p>`),
       section('Official downloads, releases and source', `
         <p>The current public release is <strong>v${version}</strong>. The download page lists desktop, Android and Runner installers, plus the iPhone TestFlight link. Pi Bot is open source under the <a href="${sourceRepository}/blob/main/LICENSE">Apache 2.0 license</a>.</p>
@@ -46,13 +47,14 @@ export function productIdentity(config, lang, escape) {
       section('Pi Bot 可以在哪些设备上运行', `
         <ul>
           <li><strong>桌面版。</strong>支持 macOS、Windows 和 Linux，配置模型后即可独立使用。</li>
+          <li><strong>桌面语音。</strong>可以先听写再发送，也可以边用电脑边说话。录音留在本机。${link('/guides/voice-conversation/', '语音设置与任务控制')}</li>
           <li><strong>手机版。</strong>配对 Android 或 iPhone 后，可以聊天、跟进进度和远程审批。iPhone 版通过 TestFlight 公开测试。${link('/guides/phone-and-runner/', '手机配对与审批指南')}</li>
           <li><strong>执行端（Runner）。</strong>在另一台电脑上读写工作文件、执行命令。模型调用和权限判断仍由主机上的 Pi Bot 大脑负责。${link('/guides/runners/', '执行端安装与权限')}</li>
           <li><strong>常驻主机。</strong>在 Linux 服务器、树莓派或支持的 NAS 上运行 Pi Bot 大脑，再用手机配对这台主机。${link('/guides/resident-host/', '常驻主机安装指南')}</li>
         </ul>`),
       section('模型、数据与审批', `
         <p>聊天记录、设置、记忆和操作记录保存在运行 Pi Bot 大脑的设备上。桌面版可以用 Ollama 运行本地模型，也可以配置在线模型。在线模型服务商会收到本次请求所需的上下文，其中可能包含对话文字或相关文件片段。连接外部服务时，数据按该项功能的需要发送。</p>
-        <p>工具调用遵循 Pi Bot 的权限设置。需要授权的操作会显示审批卡，配对的手机也可以处理。Bot 代你发帖、评论或私信前，会先让你确认最终内容。</p>
+        <p>工具调用遵循 Pi Bot 的权限设置。需要授权的操作会显示审批卡，配对的手机也可以处理。你让 Bot 发消息时，Pi Bot 对识别出的发送逐次询问。批准前请核对目标窗口、收件人和正文。</p>
         <p>${link('/guides/models-and-keys/', '模型配置')} · ${link('/guides/privacy-and-security/', '数据流转与隐私')} · ${link('/guides/approvals-and-permissions/', '权限、审批与操作记录')}</p>`),
       section('官方下载、版本与源码', `
         <p>当前公开版本为 <strong>v${version}</strong>。下载页提供桌面版、Android 和执行端安装包，以及 iPhone 的 TestFlight 入口。Pi Bot 采用 <a href="${sourceRepository}/blob/main/LICENSE">Apache 2.0 许可证</a>开源。</p>
@@ -87,7 +89,6 @@ export function publicReleaseHistory(config) {
 function releaseHistoryPage(config, lang, escape, link) {
   const en = lang === 'en';
   const t = en ? {
-    title: 'Pi Bot releases | Changelog and update notes',
     heading: 'Pi Bot releases',
     description: 'Browse every Pi Bot release in chronological order, with highlights, fixes, and upgrade notes.',
     kinds: { fix: 'Fix', feature: 'Feature', beta: 'Beta', first: 'First release' },
@@ -103,7 +104,6 @@ function releaseHistoryPage(config, lang, escape, link) {
     collapse: 'Collapse',
     footnote: 'This timeline is updated with every public release.',
   } : {
-    title: 'Pi Bot 版本记录｜更新内容与升级说明',
     heading: '版本记录',
     description: '按时间线浏览 Pi Bot 每个版本的新功能、修复与升级说明。',
     kinds: { fix: '修复版', feature: '功能版', beta: '测试版', first: '首发版' },
@@ -195,6 +195,7 @@ function releaseHistoryPage(config, lang, escape, link) {
     ? r.notes.sections.reduce((acc, s) => acc + s.items.length, 0)
     : (r.notes[notesLanguage]?.length ?? 0);
 
+  const voiceGuide = link('/guides/voice-conversation/', en ? 'Set up voice conversations and learn the stop commands' : '设置语音对话，了解如何暂停、停止和关麦');
   const nodes = list.map((r, index) => {
     const ver = escape(r.version);
     const scopeText = escape(partNames(r.updated));
@@ -202,7 +203,7 @@ function releaseHistoryPage(config, lang, escape, link) {
       return `<li class="rh-node is-latest" id="v${ver}">
         <span class="rh-dot" aria-hidden="true"></span>
         <div class="rh-head"><h2>v${ver}</h2>${badge(r)}<time datetime="${escape(r.date)}">${escape(r.date)}</time><span class="rh-scope">${scopeText}</span></div>
-        <div class="rh-body">${renderNotes(r)}</div>
+        <div class="rh-body">${r.version === '0.4.0' ? `<p>${voiceGuide}</p>` : ''}${renderNotes(r)}</div>
       </li>`;
     }
     const topics = extractTopics(r);
@@ -239,7 +240,15 @@ function releaseHistoryPage(config, lang, escape, link) {
   const downloadHref = `${en ? '/en' : '/cn'}/download/`;
 
   return {
-    route: '/releases/', title: t.title, heading: t.heading, description: t.description,
+    route: '/releases/',
+    title: en ? `Pi Bot v${current.version} release notes and version history` : `Pi Bot v${current.version} 更新说明与历史版本`,
+    heading: t.heading,
+    description: current.version === '0.4.0'
+      ? (en ? 'Pi Bot 0.4.0 adds voice conversations, local dictation and background computer use. Read about approvals, microphone controls, upgrade steps and known limits.'
+        : 'Pi Bot 0.4.0 支持本地语音输入、连续语音对话和后台操作电脑。查看如何关麦、停止任务和手动审批，以及微信接入后的回退限制与历次更新。')
+      : t.description,
+    modified: current.date,
+    schema: appEntity(lang),
     body: `<div class="rh-actions">
       <a class="button button-brand" href="${downloadHref}">${escape(t.downloadBtn(current.version))} <span aria-hidden="true">↗</span></a>
       <span class="rh-upgrade-hint">${upgradeHint}</span>

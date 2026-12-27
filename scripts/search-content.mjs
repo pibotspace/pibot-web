@@ -14,9 +14,9 @@ const zh = {
   searchExample: '例如：Ollama、审批、无法配对',
   noResults: '没有匹配的问题。试试更短的关键词。',
   guidesPage: {
-    title: 'Pi Bot 使用指南｜安装、模型配置和多 Bot 协作',
+    title: 'Pi Bot 使用指南｜语音对话、模型配置和多 Bot 协作',
     heading: 'Pi Bot 使用指南',
-    intro: '从安装和模型配置开始，学习多 Bot 协作、权限审批、代码审查、例行任务、通讯软件、手机与执行端，也可以在 NAS 或树莓派上设置常驻主机。界面截图来自运行中的客户端，使用测试或示例数据。',
+    intro: '从安装和模型配置开始，学习语音输入与对话、多 Bot 协作、权限审批、代码审查、例行任务、通讯软件、手机与执行端，也可以在 NAS 或树莓派上设置常驻主机。界面截图来自运行中的客户端，使用测试或示例数据。',
   },
   available: '当前版本',
   unavailable: '安装包暂未开放下载。',
@@ -107,9 +107,9 @@ const en = {
   searchExample: 'For example: Ollama, approval, pairing',
   noResults: 'No matching questions. Try a shorter search.',
   guidesPage: {
-    title: 'Pi Bot Guides | Setup, Local Models, and Multi-Agent Workflows',
+    title: 'Pi Bot Guides | Voice, Local Models and Multi-Agent Workflows',
     heading: 'Pi Bot guides',
-    intro: 'Learn to install Pi Bot, configure models, coordinate Bots, review code, approve actions, and use routines and messaging apps. Connect a phone or Runner, or set up a resident host on a NAS or Raspberry Pi. Screenshots use test or sample data.',
+    intro: 'Learn to install Pi Bot, configure models, talk to Bots, coordinate a team, review code, approve actions, and use routines and messaging apps. Connect a phone or Runner, or set up a resident host on a NAS or Raspberry Pi. Screenshots use test or sample data.',
   },
   available: 'Current release',
   unavailable: 'Installers are not available yet.',

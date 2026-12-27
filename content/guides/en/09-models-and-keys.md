@@ -11,6 +11,7 @@ On this page:
 - [Local models and custom gateways](#local-models-and-custom-gateways)
 - [Video generation models](#video-generation-models)
 - [Web search](#web-search)
+- [Judgment model](#judgment-model)
 - [A different model per Bot](#a-different-model-per-bot)
 - [Troubleshoot a model connection](#troubleshoot-a-model-connection)
 
@@ -24,17 +25,25 @@ On this page:
 
 ## Add a provider and an API key
 
-Pi Bot has dozens of built-in providers, grouped into Popular, Gateways, Cloud, Fast, Local, Other and All, with a search box.
+Pi Bot has dozens of built-in providers, grouped into Popular, China, Gateways, Cloud, Fast, Local, Other and All, with a search box.
 
 1. Under **Add a provider**, click a provider, for example OpenAI.
 2. Paste the key into **API key**.
-3. Click **Save & test**. Once the test passes, pick one of its models as the default model, or open its model list. Models the provider has retired are not listed; if the default pick has been retired (for example when testing a Google key), the test moves on to the next available model.
+3. Click **Save & test**. Once the test passes, pick one of its models as the default model, or open its model list. Models the provider has retired are not listed; if the default pick has been retired (for example when testing a Google key), the test moves on to the next available model. For a model the provider already offers that isn't listed yet, use **Add a model by id**.
 
 ![OpenAI](../images/en/provider-openai.png)
 
 Keys are encrypted with this computer's system secret store (macOS Keychain, Windows DPAPI, the Linux system keyring) and never shown again; to change one, paste a new key. Keys are never written to logs or sent to the interface.
 
 Cloud providers (Amazon Bedrock, Azure, Google Vertex AI, Cloudflare) use cloud credentials rather than a single key; fill in the authentication method shown on their page.
+
+### Volcengine Ark Agent Plan
+
+1. In **Settings › Models & API keys › Add a provider**, search for **Volcengine Ark Agent Plan**. Paste the **plan API key** from the Ark console and choose **Save & test**.
+2. Start with **Ark auto (follows the model chosen in the console)** (`ark-code-latest`). Pi Bot does not fetch a model list for the plan. To choose another model, enter a model name enabled for your plan in the console.
+3. If you previously used the regular Ark API, check the URL. The `https://ark.cn-beijing.volces.com/api/v3` endpoint and `ep-` model IDs use pay-as-you-go billing outside your plan allowance. The plan uses `https://ark.cn-beijing.volces.com/api/plan/v3` and a separate key.
+
+To switch back, choose **Use the Agent Plan URL and automatic model** when prompted. Paste the plan key again and clear or replace any saved extra headers. After saving and testing, check your [default model](#default-and-auxiliary-models) and [individual Bots](#a-different-model-per-bot). Replace any remaining `ep-` selections with a plan model.
 
 ### Connect OpenRouter without copying a key
 
@@ -45,6 +54,18 @@ OpenRouter can be connected in one click, here and in the welcome flow:
 3. With a free OpenRouter account, a free model is picked for you; you can change it any time. If OpenRouter says a free model doesn't match your privacy settings, allow free endpoints in OpenRouter's privacy settings.
 
 If the browser doesn't come back to Pi Bot (for example in a virtual machine or remote desktop), open **Browser didn't return to Pi Bot?**, paste the full address from the browser's address bar (it starts with `http://localhost`) or the authorization code, and choose **Finish connecting**. You can still use **Or paste an existing API key** instead.
+
+### Faster (DeepSeek Flash on OpenRouter)
+
+With OpenRouter connected, **Settings › Models & API keys** shows a **Faster** switch. It is off by default, and it applies only to DeepSeek Flash Latest and DeepSeek V4.1 Flash 1214 on OpenRouter. While it is on, requests for either choice go to Fireworks or Particle AI first:
+
+- Both use the fixed version `deepseek/deepseek-v4.1-flash-1214`. Latest does not move to newer versions until you turn this off.
+- It usually costs more: in our computer tasks, a request cost about 4 times as much as with this off (list prices, December 2026). The difference depends on the provider OpenRouter would otherwise choose.
+- The conversation, including what Pi Bot reads from the screen, is processed by one of these two, through OpenRouter.
+- If neither can answer, the request is sent once more over OpenRouter's normal route, where OpenRouter chooses the provider, and the reply's details say so. For the next few minutes requests go straight to the normal route. A reply that has already begun is not moved.
+- When the computer is offline and the phone calls the model itself, **Faster** is not used.
+
+You can turn **Faster** on or off at any time; your choice is kept.
 
 ## Sign in with a ChatGPT plan
 
@@ -84,12 +105,12 @@ The **Local** group:
 
 ![Local providers](../images/en/providers-local.png)
 
-- **Ollama**, **LM Studio**, **vLLM**: model servers you can run on your computer. When you use a local endpoint, requests to that model stay on that computer. Web search and connected external apps have their own data flows.
+- **Ollama**, **LM Studio**, **oMLX** (Apple Silicon Macs only), **vLLM**: model servers you can run on your computer. When you use a local endpoint, requests to that model stay on that computer. Web search and connected external apps have their own data flows.
 - **Magpie (local gateway)**: when Pi Bot detects Magpie running on this computer, a **Magpie detected** card appears at the top of Models & API keys (click **Not now** if you don't want it), and the provider list shows this entry too. Click **Add**, check the **Magpie port** (it connects to 127.0.0.1; the default port is 3425), optionally click **Detect Magpie** to confirm, then click **Add Magpie**. When saving, Pi Bot sorts Magpie's models by type: chat models appear in the model pickers, while image and video models are listed separately for image Bots and the video tool and are never called as chat models. After Magpie gains new models, click **Refresh Magpie models**. Pi Bot connects to the local Magpie directly, without the network proxy; where Magpie forwards requests depends on how you set up Magpie.
 - **Custom (gateway / proxy)**: any service with an OpenAI-compatible or other common interface (for example SiliconFlow, AMD or InternLM endpoints). Enter a name, the address and a key (local models can leave it empty), choose the interface type, click **Fetch models** or **Add model manually** (model ID, context window, maximum output tokens, image and reasoning support), then save. The system prompt goes out with the standard system role and tool parameters avoid a syntax some gateways reject, so most compatible endpoints can chat directly.
 - **Qwen API · Pay as you go**, **Z.ai API · Pay as you go**: pay-per-use endpoints.
 
-If your network needs a proxy, set it in Settings › General › Network proxy (or in the welcome flow). Every model provider uses this proxy; only model servers on this computer (localhost, 127.0.0.1) connect directly. Pi Bot uses only the proxy entered here and never uses the system proxy on its own; if this computer is already using a proxy, its address is filled in for you and takes effect once you turn on **Use proxy**.
+If your network needs a proxy, set it in Settings › Data & network › Network proxy (or in the welcome flow). Every model provider uses this proxy; only model servers on this computer (localhost, 127.0.0.1) connect directly. Pi Bot uses only the proxy entered here and never uses the system proxy on its own; if this computer is already using a proxy, its address is filled in for you and takes effect once you turn on **Use proxy**.
 
 ## Video generation models
 
@@ -107,9 +128,13 @@ In Settings › Models & API keys, click **Web search** below the default and au
 
 - **No API key (automatic)**: tries DuckDuckGo first, then Bing if it can't connect. Keyless services also ask in chat on the first search.
 - **DuckDuckGo**, **Bing**: no account needed; may be rate-limited.
-- **Brave Search API**, **Tavily**, **Keenable**: enter an API key. These are optional; nothing changes unless you pick one.
+- **Brave Search API**, **Tavily**, **Keenable**: enter an API key. These are optional; nothing changes unless you pick one. With Keenable, the Bot may add a sentence or two about what it is looking for, so results fit better; it is sent to Keenable together with the search terms.
 - **You.com**: no API key needed (about 100 free searches a day). An optional key raises the limit. You can clear a saved key and stay on You.com. See [You.com's privacy policy](https://you.com/privacy).
 - **Self-hosted SearXNG**: enter your service address; only that address is allowed.
+
+## Judgment model
+
+**Judgment model (Jev)** is a separate, optional small model used only for an extra check or to ask you less often, not for chatting. It is off by default and has its own settings page and API key; see [5 · Approvals and permissions](05-approvals-and-permissions.md#judgment-model-jev).
 
 ## A different model per Bot
 
@@ -122,6 +147,6 @@ In the Bot profile panel › Profile › Model, pick another model and thinking 
 ![Check the default model and configured providers here](../images/en/settings-models.png)
 
 1. Check whether the error came from Save & test or a conversation. For setup errors, verify the provider, endpoint, and credentials. For conversation errors, check which model the Bot selected.
-2. For cloud providers, check that the key belongs to the provider, is valid, and has access to the model. For a local model, make sure Ollama or LM Studio is running and the model is loaded or installed. For custom gateways, also verify the API type.
+2. For cloud providers, check that the key belongs to the provider, is valid, and has access to the model. For a local model, make sure Ollama, LM Studio, or oMLX is running and the model is loaded or installed. For custom gateways, also verify the API type.
 3. Once the test passes, send a short message to confirm the Bot can reply. If only tool calls fail, check model support for tool calling and inspect the run error and work receipt.
 4. In a report, share the provider, model name, and error text. Remove API keys, login tokens, and URLs with embedded credentials.

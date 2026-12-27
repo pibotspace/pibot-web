@@ -7,6 +7,7 @@ const source = new URL('../content/guides/', import.meta.url);
 // Keep existing public paths for established topics, including the two workflow guides.
 const chapters = [
   ['01-getting-started', 'getting-started', '安装与第一次使用', 'Install Pi Bot and run your first task'],
+  ['19-voice-conversation', 'voice-conversation', '语音输入与语音对话：开麦、暂停和停止任务', 'Voice input and conversations: dictate, pause and stop tasks'],
   ['02-bots-and-roles', 'bots-and-roles', '创建 Bot、设置角色和记忆', 'Create Bots, assign roles, and manage memory'],
   ['03-chatting', 'chatting', '聊天、话题、浏览器和工作收据', 'Chats, topics, the Bot browser, and work receipts'],
   ['04-folders-and-changes', 'review-code-changes', '工作文件夹、代码审查和改动管理', 'Working folders, code review, and file changes'],
@@ -15,14 +16,14 @@ const chapters = [
   ['07-routines-and-todos', 'routines', '定时任务、文件夹触发和待办', 'Scheduled routines, folder triggers, and todos'],
   ['08-connections', 'connections', '连接应用、MCP、技能和知识库', 'Connect apps, MCP tools, skills, and knowledge bases'],
   ['09-models-and-keys', 'models-and-keys', '配置 Ollama、本地模型和 API Key', 'Configure Ollama, local models, and API keys'],
-  ['10-runners', 'runners', '在另一台电脑或服务器上使用执行端', 'Use a Runner on another computer or server'],
+  ['10-runners', 'runners', '添加工作位置：Runner、SSH 和 WSL', 'Add work locations with Runner, SSH or WSL'],
   ['11-phone-app', 'phone-and-runner', 'Android 与 iPhone 配对、远程审批和离线用法', 'Android and iPhone pairing, remote approvals, and offline use'],
   ['12-updates-and-data', 'updates-and-data', '更新、数据存储和问题反馈', 'Updates, data storage, and issue reports'],
   ['13-privacy-and-security', 'privacy-and-security', '数据留在哪里：隐私与安全', 'Where your data goes: privacy and security'],
   ['14-faq', 'faq', 'Pi Bot 常见问题', 'Pi Bot frequently asked questions'],
   ['15-self-hosting-relay', 'self-hosting-relay', '进阶：自建中继', 'Advanced: self-host the relay'],
   ['16-editor-acp', 'editor-acp', '进阶：在编辑器中使用 Pi Bot（ACP）', 'Advanced: use Pi Bot in an editor with ACP'],
-  ['17-messaging-apps', 'messaging-apps', '通讯软件：Telegram、飞书、企微、钉钉、Slack、Discord', 'Messaging apps: Telegram, Feishu, WeCom, DingTalk, Slack, Discord'],
+  ['17-messaging-apps', 'messaging-apps', '通讯软件：微信、Telegram、飞书、企微、钉钉、Slack、Discord', 'Messaging apps: WeChat, Telegram, Feishu, WeCom, DingTalk, Slack, Discord'],
   ['18-resident-host', 'resident-host', '常驻主机：在 NAS、树莓派或 Linux 上运行 Pi Bot', 'Run Pi Bot on a NAS, Raspberry Pi, or Linux server'],
 ];
 
@@ -71,7 +72,7 @@ function localizeGuideLink(href, prefix) {
   const slug = slugs.get(file);
   if (slug) return `${prefix}/guides/${slug}/${anchor ? '#' + anchor : ''}`;
   if (/^https:\/\/pibot\.space\/?$/.test(href)) return prefix + '/';
-  const site = href.match(/^https:\/\/pibot\.space(?:\/(?:cn|en))?(\/(?:download|guides|roles)\/.*)$/);
+  const site = href.match(/^https:\/\/pibot\.space(?:\/(?:cn|en))?(\/(?:download|guides|roles|releases)\/.*)$/);
   if (site) return prefix + site[1];
   if (/^\/(?:download|guides)\//.test(href)) return prefix + href;
   // Other repository docs (privacy notes) are read on GitHub.
@@ -80,6 +81,8 @@ function localizeGuideLink(href, prefix) {
   // Docs that live elsewhere in the app repository (the iOS build guide) are read on GitHub too.
   const repo = href.match(/^\.\.\/\.\.\/\.\.\/((?:apps)\/[A-Za-z0-9_./-]+\.md(?:#.*)?)$/);
   if (repo) return githubRepo + repo[1];
+  const compose = href.match(/^\.\.\/\.\.\/\.\.\/(docker\/resident\/docker-compose(?:\.runner)?\.yml)$/);
+  if (compose) return githubRepo + compose[1];
   return href;
 }
 

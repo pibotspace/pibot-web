@@ -99,6 +99,14 @@ function fillSponsors(node, lang, parent) {
 export async function localizedHomepage(file, lang, version) {
   const document = parse(await readFile(file, 'utf8'));
   localize(document, lang, version);
+  // Keep the release in search and share titles aligned with the visible release pill.
+  if (version) {
+    const head = document.childNodes.find(node => node.tagName === 'html').childNodes.find(node => node.tagName === 'head');
+    const title = head.childNodes.find(node => node.tagName === 'title').childNodes[0];
+    title.value = title.value.replace(/^Pi Bot/, `Pi Bot v${version}`);
+    const social = head.childNodes.find(node => node.attrs?.some(attr => attr.name === 'property' && attr.value === 'og:title'));
+    social.attrs.find(attr => attr.name === 'content').value = title.value;
+  }
   fillSponsors(document, lang);
   return serialize(document);
 }
@@ -141,14 +149,30 @@ export function applyLegalChrome(html, chrome, lang, route) {
   const head = root.childNodes.find(node => node.tagName === 'head');
   const attr = (node, name) => node.attrs?.find(entry => entry.name === name);
   const canonical = origin + sitePath(route, lang);
-  head.childNodes.find(node => node.tagName === 'title').childNodes[0].value =
-    `${route === '/privacy/' ? (lang === 'en' ? 'Privacy Policy' : '隐私政策') : (lang === 'en' ? 'Terms of Service' : '服务条款')} | Pi Bot`;
+  const privacy = route === '/privacy/';
+  const title = (lang === 'en' ? (privacy ? 'Privacy Policy' : 'Terms of Service') : (privacy ? '隐私政策' : '服务条款')) + ' | Pi Bot';
+  const description = lang === 'en'
+    ? (privacy ? 'How Pi Bot handles local data, model providers, connected services, and website statistics.' : 'Terms for using Pi Bot applications, the website, and connected services.')
+    : (privacy ? '了解 Pi Bot 如何处理本地数据、模型服务、外部连接和网站统计，以及如何管理个人信息。' : '了解使用 Pi Bot 应用、官网和相关服务时适用的条款、责任与限制。');
+  head.childNodes.find(node => node.tagName === 'title').childNodes[0].value = title;
   for (const node of head.childNodes) {
     if (attr(node, 'rel')?.value === 'canonical') attr(node, 'href').value = canonical;
-    if (attr(node, 'name')?.value === 'description' && lang === 'en') attr(node, 'content').value =
-      route === '/privacy/' ? 'How Pi Bot handles local data, model providers, connected services, and website statistics.' : 'Terms for using Pi Bot applications, the website, and connected services.';
+    if (attr(node, 'name')?.value === 'description') attr(node, 'content').value = description;
   }
-  for (const node of parseFragment(alternateLinks(route)).childNodes) { node.parentNode = head; head.childNodes.push(node); }
+  const page = {
+    '@context': 'https://schema.org', '@type': 'WebPage', '@id': canonical + '#page',
+    url: canonical, name: title, description, inLanguage: languageTags[lang],
+    isPartOf: { '@id': origin + '/#website' },
+  };
+  const metadata = parseFragment(`${alternateLinks(route)}
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="${canonical}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${origin}/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">${JSON.stringify(page).replaceAll('<', '\\u003c')}</script>`);
+  for (const node of metadata.childNodes) { node.parentNode = head; head.childNodes.push(node); }
   const siteScript = head.childNodes.find(node => node.tagName === 'script'
     && node.attrs.some(attribute => attribute.name === 'src' && attribute.value === '../app.js'));
   siteScript.attrs.find(attribute => attribute.name === 'src').value = '/site.js';

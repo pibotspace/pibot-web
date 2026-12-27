@@ -21,6 +21,8 @@ const languages = { zh: 'zh-CN', en: 'en' };
 // rather than a build-time date that would claim every page changed.
 function guideModified(file) {
   try {
+    const git = { cwd: new URL('..', import.meta.url), stdio: 'ignore' };
+    execFileSync('git', ['diff', '--quiet', 'HEAD', '--', `content/guides/${file}`], git);
     const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', `content/guides/${file}`], {
       cwd: new URL('..', import.meta.url), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
@@ -35,7 +37,7 @@ const downloads = [
   ['runner-windows', 'runner-mac-arm64', 'runner-mac', 'runner-linux'],
 ];
 const guideGroups = [
-  { id: 'setup', tone: 'violet', slugs: ['getting-started', 'models-and-keys', 'bots-and-roles', 'chatting'] },
+  { id: 'setup', tone: 'violet', slugs: ['getting-started', 'voice-conversation', 'models-and-keys', 'bots-and-roles', 'chatting'] },
   { id: 'workflows', tone: 'teal', slugs: ['group-context', 'review-code-changes', 'approvals-and-permissions', 'routines'] },
   { id: 'devices', tone: 'pink', slugs: ['connections', 'messaging-apps', 'phone-and-runner', 'runners', 'resident-host', 'editor-acp'] },
   { id: 'support', tone: 'orange', slugs: ['faq', 'updates-and-data', 'privacy-and-security', 'self-hosting-relay'] },
@@ -190,7 +192,23 @@ async function assertSitemap(output, routes, roleRoutes) {
       missing.push(route);
       continue;
     }
-    const head = findNode(parse(await readFile(file, 'utf8')), node => node.tagName === 'head');
+    const document = parse(await readFile(file, 'utf8'));
+    const head = findNode(document, node => node.tagName === 'head');
+    const title = findNode(head, node => node.tagName === 'title');
+    const descriptions = findNodes(head, node => node.tagName === 'meta' && getAttribute(node, 'name') === 'description');
+    const headings = findNodes(document, node => node.tagName === 'h1');
+    if (!textContent(title) || descriptions.length !== 1 || !getAttribute(descriptions[0], 'content').trim() ||
+        headings.length !== 1 || !textContent(headings[0])) throw new Error(`Missing or duplicate SEO fields: ${route}`);
+    const graphs = findNodes(head, node => node.tagName === 'script' && getAttribute(node, 'type') === 'application/ld+json');
+    if (!graphs.length) throw new Error(`Missing structured data: ${route}`);
+    for (const graph of graphs) JSON.parse(graph.childNodes[0].value);
+    // Check cross-chapter references in the static HTML, including links imported from the app manual.
+    for (const anchor of findNodes(document, node => node.tagName === 'a')) {
+      const target = new URL(getAttribute(anchor, 'href'), origin + route);
+      if (target.origin !== origin) continue;
+      if (target.pathname.endsWith('.md') || (/^\/(cn|en)\//.test(target.pathname) && target.pathname.endsWith('/') && !routeSet.has(target.pathname)))
+        throw new Error(`Unknown local page on ${route}: ${target.pathname}`);
+    }
     const canonical = findNodes(head, node => node.tagName === 'link' &&
       getAttribute(node, 'rel').toLowerCase().split(/\s+/).includes('canonical'));
     if (canonical.length !== 1 || getAttribute(canonical[0], 'href') !== origin + route) {
@@ -374,6 +392,7 @@ function downloadSections(config, lang) {
   }).filter(Boolean);
   if (!groups.length) return `<p id="installation" class="reading-section">${copy.unavailable}</p>`;
   const releasesLabel = lang === 'en' ? 'Update path and what changed in each version' : '更新路径与每个版本的更新内容';
+  const voiceLabel = lang === 'en' ? 'Set up desktop voice input and conversations' : '设置桌面语音输入和语音对话';
   const current = config.version ? `<p><strong>${copy.available} · v${escape(config.version)}</strong> · <a href="/releases/#v${escape(config.version)}">${releasesLabel}</a></p>` : '';
   const mac = (availablePlatforms['mac-x64']?.url || availablePlatforms['mac-arm64']?.url)
     ? `<p>${escape(page.mac)}</p>` : '';
@@ -387,7 +406,7 @@ function downloadSections(config, lang) {
   const extensionSection = ext?.items?.length
     ? `<section id="browser-extension" class="reading-section"><h2>${escape(ext.heading)}</h2><p>${escape(ext.intro)}</p><ul class="installer-list">${ext.items.map(item => `<li><strong>${escape(item.name)}</strong><a class="button" href="${escape(item.url)}" target="_blank" rel="noopener" aria-label="${escape(ext.heading + ' · ' + item.name)}">${escape(item.action)}</a></li>`).join('\n')}</ul></section>`
     : '';
-  return `<div class="reading-section">${current}<p>${escape(page.versions)}</p></div>
+  return `<div class="reading-section">${current}<p>${escape(page.versions)} <a href="/guides/voice-conversation/">${voiceLabel}</a></p></div>
   <section id="download-statistics" class="download-statistics" data-download-stats="detailed" data-no-translate aria-label="${lang === 'en' ? 'Website download click statistics' : '官网下载点击统计'}" aria-busy="true">${downloadStatsMarkup(lang, true)}</section>
   ${groups.join('\n')}
   ${residentSection}
@@ -440,7 +459,11 @@ export async function buildSearchPages(output, config, currentRelease) {
       return { ...article, description };
     });
     manuals[lang] = articles;
-    for (const page of productIdentity(config, lang, escape)) await write(localized(page.route, lang), render(page));
+    for (const page of productIdentity(config, lang, escape)) {
+      const route = localized(page.route, lang);
+      if (page.modified) lastModified.set(route, page.modified);
+      await write(route, render(page));
+    }
     const guides = copy.guidesPage;
     await write(localized('/guides/', lang), render({
       route: '/guides/', title: guides.title, description: guides.intro, heading: guides.heading,
