@@ -1,9 +1,9 @@
 {
-  "version": "0.4.0",
+  "version": "0.4.1",
   "downloads": {
-    "darwin-arm64": "https://pibot.space/downloads/0.4.0/PiBot-0.4.0-mac-arm64.dmg",
-    "darwin-x64": "https://pibot.space/downloads/0.4.0/PiBot-0.4.0-mac-x64.dmg",
-    "win32-x64": "https://pibot.space/downloads/0.4.0/PiBot-0.4.0-win-x64.exe",
-    "linux-x64": "https://pibot.space/downloads/0.4.0/PiBot-0.4.0-linux-x86_64.AppImage"
+    "darwin-arm64": "https://pibot.space/downloads/0.4.1/PiBot-0.4.1-mac-arm64.dmg",
+    "darwin-x64": "https://pibot.space/downloads/0.4.1/PiBot-0.4.1-mac-x64.dmg",
+    "win32-x64": "https://pibot.space/downloads/0.4.1/PiBot-0.4.1-win-x64.exe",
+    "linux-x64": "https://pibot.space/downloads/0.4.1/PiBot-0.4.1-linux-x86_64.AppImage"
   }
 }
