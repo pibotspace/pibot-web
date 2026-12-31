@@ -26,3 +26,9 @@
   Content-Type: text/plain; charset=utf-8
 /llms-full.txt
   Content-Type: text/plain; charset=utf-8
+
+# How Pi Bot introduces itself when a person signs in to an app (OAuth client id metadata document).
+# Its address is Pi Bot's client id: never move it, and keep the ports in step with the desktop app.
+/oauth/client-metadata.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600

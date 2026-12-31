@@ -1,0 +1,22 @@
+{
+  "client_id": "https://pibot.space/oauth/client-metadata.json",
+  "client_name": "Pi Bot",
+  "client_uri": "https://pibot.space/",
+  "policy_uri": "https://pibot.space/en/privacy/",
+  "tos_uri": "https://pibot.space/en/terms/",
+  "application_type": "native",
+  "redirect_uris": [
+    "http://127.0.0.1/oauth/callback",
+    "http://127.0.0.1:17391/oauth/callback",
+    "http://127.0.0.1:17392/oauth/callback",
+    "http://127.0.0.1:17393/oauth/callback"
+  ],
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "token_endpoint_auth_method": "none"
+}
