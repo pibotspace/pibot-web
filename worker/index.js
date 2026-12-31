@@ -2,6 +2,7 @@
 // 2026-10-22: packages live in R2, served on the website's own domain).
 import { DurableObject } from 'cloudflare:workers';
 import { downloadBucket, downloadSummary } from './download-stats.js';
+import { googleAuth } from './google-auth.js';
 import { languageRedirect } from './language-routing.js';
 import { iosBetaStats } from './testflight-stats.js';
 
@@ -130,14 +131,32 @@ export class Counter extends DurableObject {
   }
 }
 
-// Gmail OAuth state contains no Gmail token. The code verifier and local callback
-// are kept for at most five minutes so the callback can complete the confidential
-// Google exchange; the resulting refresh token is encrypted and returned directly
-// to the loopback browser form, never written to Durable Object storage.
+// Both OAuth flows store only a short-lived session. Gmail stores a scope string,
+// Google stores a product id. Neither exchange writes tokens back to the object.
 export class GmailAuth extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS states (id TEXT PRIMARY KEY, value TEXT NOT NULL, expires INTEGER NOT NULL)'); }
-  async put(id, value) { const expires = Date.now() + 5 * 60 * 1000; this.sql.exec('DELETE FROM states WHERE expires < ?', Date.now()); const existing = this.sql.exec('SELECT id FROM states WHERE id = ?', id).toArray()[0]; if (existing) throw new Error('gmail_state_exists'); this.sql.exec('INSERT INTO states (id, value, expires) VALUES (?, ?, ?)', id, JSON.stringify(value), expires); await this.ctx.storage.setAlarm(expires); }
-  async take(id) { this.sql.exec('DELETE FROM states WHERE expires < ?', Date.now()); const row = this.sql.exec('SELECT value FROM states WHERE id = ?', id).toArray()[0]; if (!row) return undefined; this.sql.exec('DELETE FROM states WHERE id = ?', id); return JSON.parse(row.value); }
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS states (id TEXT PRIMARY KEY, value TEXT NOT NULL, expires INTEGER NOT NULL)');
+  }
+  async put(id, value) {
+    const deadline = Date.now() + 5 * 60 * 1000;
+    // The existing SQL treats expires as the last valid millisecond. Keep that
+    // value unchanged for Gmail and expire Google at the five-minute boundary.
+    const expires = value.product ? deadline - 1 : deadline;
+    this.sql.exec('DELETE FROM states WHERE expires < ?', Date.now());
+    const existing = this.sql.exec('SELECT id FROM states WHERE id = ?', id).toArray()[0];
+    if (existing) throw new Error('gmail_state_exists');
+    this.sql.exec('INSERT INTO states (id, value, expires) VALUES (?, ?, ?)', id, JSON.stringify(value), expires);
+    await this.ctx.storage.setAlarm(deadline);
+  }
+  async take(id) {
+    this.sql.exec('DELETE FROM states WHERE expires < ?', Date.now());
+    const row = this.sql.exec('SELECT value FROM states WHERE id = ?', id).toArray()[0];
+    if (!row) return undefined;
+    this.sql.exec('DELETE FROM states WHERE id = ?', id);
+    return JSON.parse(row.value);
+  }
   async alarm() {
     const now = Date.now();
     this.sql.exec('DELETE FROM states WHERE expires < ?', now);
@@ -391,6 +410,7 @@ async function cachedDownloadStats(request, env, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/google/')) return googleAuth(request, env);
     const redirect = languageRedirect(request);
     if (redirect) return redirect;
     if (url.pathname.startsWith(CLICK_PREFIX)) return downloadClick(request, url, env, ctx);
